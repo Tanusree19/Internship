@@ -1,5 +1,19 @@
+# Python virtual environment
 venv/
+
+# Python cache
 __pycache__/
 *.pyc
+
+# Environment variables and secrets
 .env
+.env.*
+**/.env
+**/.env.*
+
+# VS Code settings
 .vscode/
+
+# Temporary downloaded test documents
+documents/downloaded_sample.txt
+documents/pipeline_sample.txt

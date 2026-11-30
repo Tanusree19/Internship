@@ -11,6 +11,9 @@ pydantic==2.14.4
 pydantic_core==2.50.5
 pymongo==4.20.1
 python-dotenv==1.2.4
+boto3
+faiss-cpu
+numpy
 starlette==1.10.0
 typing-inspection==0.4.5
 typing_extensions==4.16.0
