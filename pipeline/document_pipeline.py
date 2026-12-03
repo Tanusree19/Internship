@@ -28,54 +28,48 @@ def process_document(object_key, download_path):
 
     return chunks
 
-def index_document_chunks(chunks, embeddings):
-    """Store document chunks and their embeddings in FAISS."""
+def index_document_chunks(chunk_records, embeddings):
+    """Store document chunks, embeddings and metadata in FAISS."""
 
-    if not chunks:
+    if not chunk_records:
         raise ValueError("No document chunks available")
 
-    if len(chunks) != len(embeddings):
+    if len(chunk_records) != len(embeddings):
         raise ValueError("Chunks and embeddings count must match")
 
     dimension = len(embeddings[0])
 
     vector_store = FAISSVectorStore(dimension=dimension)
 
-    vector_store.add_vectors(embeddings, chunks)
+    vector_store.add_vectors(embeddings, chunk_records)
 
     print("\nFAISS indexing completed!")
-    print("Indexed chunks:", len(chunks))
+    print("Indexed chunks:", len(chunk_records))
     print("Vector dimension:", dimension)
 
     return vector_store
 
-def build_vector_index(chunks, embedding_provider):
+def build_vector_index(chunk_records, embedding_provider):
     """Generate embeddings and create a FAISS index."""
 
-    if not chunks:
+    if not chunk_records:
         raise ValueError("No chunks available for indexing")
 
-    # Generate embeddings for document chunks
-    embeddings = embedding_provider.embed_documents(chunks)
+    texts = [record["text"] for record in chunk_records]
 
-    # Create FAISS index
-    vector_store = index_document_chunks(
-        chunks,
-        embeddings
-    )
+    embeddings = embedding_provider.embed_documents(texts)
 
-    return vector_store
+    return index_document_chunks(chunk_records, embeddings)
+
 
 def search_documents(query, vector_store, embedding_provider, top_k=3):
-    """Search indexed document chunks using a query embedding."""
+    """Search documents and return matching chunks with metadata."""
 
     if not query.strip():
         raise ValueError("Search query cannot be empty")
 
-    # Generate embedding for the user's question
     query_embedding = embedding_provider.embed_query(query)
 
-    # Retrieve the most relevant chunks
     results = vector_store.search(
         query_embedding,
         top_k=top_k
@@ -87,8 +81,10 @@ def search_documents(query, vector_store, embedding_provider, top_k=3):
         print(f"\nResult {index}")
         print("Distance:", result["distance"])
         print("Chunk:", result["chunk"])
+        print("Metadata:", result["metadata"])
 
     return results
+
 
 def create_document_metadata(
     tenant,

@@ -7,12 +7,11 @@ class FAISSVectorStore:
 
     def __init__(self, dimension=384):
         self.dimension = dimension
-
-        # Create a Flat L2 vector index
         self.index = faiss.IndexFlatL2(dimension)
 
-        # Store corresponding document chunks
+        # Store chunk text and its metadata
         self.chunks = []
+        self.metadata = []
 
     def add_vectors(self, vectors, chunks):
         vectors = np.asarray(vectors, dtype=np.float32)
@@ -24,7 +23,19 @@ class FAISSVectorStore:
             raise ValueError("Vectors and chunks count must match")
 
         self.index.add(vectors)
-        self.chunks.extend(chunks)
+
+        for item in chunks:
+            if isinstance(item, dict):
+                self.chunks.append(item["text"])
+
+                self.metadata.append({
+                    key: value
+                    for key, value in item.items()
+                    if key != "text"
+                })
+            else:
+                self.chunks.append(item)
+                self.metadata.append({})
 
         print("Vectors added:", len(vectors))
 
@@ -39,14 +50,17 @@ class FAISSVectorStore:
         if not 1 <= top_k <= self.index.ntotal:
             raise ValueError("Invalid top_k value")
 
-        distances, indices = self.index.search(query_vector, top_k)
+        distances, indices = self.index.search(
+            query_vector, top_k
+        )
 
         results = []
 
         for distance, idx in zip(distances[0], indices[0]):
             results.append({
                 "chunk": self.chunks[idx],
-                "distance": float(distance)
+                "distance": float(distance),
+                "metadata": self.metadata[idx]
             })
 
         return results
@@ -56,17 +70,36 @@ if __name__ == "__main__":
 
     store = FAISSVectorStore(dimension=3)
 
-    # Temporary sample vectors for testing FAISS
+    # Sample vectors for testing FAISS
     vectors = [
         [1.0, 0.0, 0.0],
         [0.0, 1.0, 0.0],
         [0.9, 0.1, 0.0]
     ]
 
+    # Sample chunks with metadata
     chunks = [
-        "Introduction to MAF Agent Builder",
-        "Database and storage operations",
-        "Agent workflow and document processing"
+        {
+            "text": "Introduction to MAF Agent Builder",
+            "chunk_id": "doc_001_chunk_1",
+            "tenant": "tenant_001",
+            "domain": "internship",
+            "doc_id": "doc_001"
+        },
+        {
+            "text": "Database and storage operations",
+            "chunk_id": "doc_001_chunk_2",
+            "tenant": "tenant_001",
+            "domain": "internship",
+            "doc_id": "doc_001"
+        },
+        {
+            "text": "Agent workflow and document processing",
+            "chunk_id": "doc_001_chunk_3",
+            "tenant": "tenant_001",
+            "domain": "internship",
+            "doc_id": "doc_001"
+        }
     ]
 
     store.add_vectors(vectors, chunks)
@@ -78,4 +111,6 @@ if __name__ == "__main__":
     print("\nSearch Results:")
 
     for result in results:
-        print(result)
+        print("\nChunk:", result["chunk"])
+        print("Distance:", result["distance"])
+        print("Metadata:", result["metadata"])
