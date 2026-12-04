@@ -1,1 +1,29 @@
-This is a sample document for MAF Agent Builder Week 3.
+
+MAF Agent Builder - Project Overview
+
+Introduction:
+MAF Agent Builder is a document processing and AI agent development platform. It helps users manage documents, process information, and build intelligent workflows.
+
+FastAPI:
+FastAPI is used to develop REST APIs. It supports asynchronous programming, request validation, dependency injection, and API versioning. Pydantic is used to validate request and response data.
+
+MongoDB:
+MongoDB stores application data, user sessions, and agent information. It supports CRUD operations, aggregation pipelines, schema validation, and TTL indexes.
+
+Neo4j:
+Neo4j is a graph database used to represent relationships between workflows, steps, data sources, and document chunks. Cypher is used to query graph data.
+
+Object Storage:
+S3-compatible object storage stores original documents and uploaded files. Documents are organized using tenant, domain, and document identifiers.
+
+Document Chunking:
+Large documents are divided into smaller text sections. The chunk size is 800 characters and the overlap is 100 characters. Metadata is attached to each chunk.
+
+Vector Search:
+FAISS is used to store numerical vectors and retrieve the nearest matching vectors. Each vector is associated with document text and metadata.
+
+Embedding Generation:
+An embedding model converts text into numerical vectors. These vectors represent text features and can be compared using similarity search.
+
+Search Pipeline:
+The document pipeline downloads files, extracts text, generates chunks, attaches metadata, creates embeddings, stores vectors in FAISS, and retrieves matching chunks for user queries.

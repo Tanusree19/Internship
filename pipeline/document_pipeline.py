@@ -129,36 +129,54 @@ def attach_chunk_metadata(chunks, metadata):
 
     return chunk_records
 
+
 if __name__ == "__main__":
 
-    object_key = "tenant_001/internship/doc_001/sample.txt"
+    from embeddings.mock_embeddings import MockEmbeddingProvider
 
+    # Step 1: Download and process document
+    object_key = "tenant_001/internship/doc_001/sample.txt"
     download_path = "documents/pipeline_sample.txt"
 
-    chunks = process_document(
-        object_key,
-        download_path
-    )
+    chunks = process_document(object_key, download_path)
+
+    if not chunks:
+        raise ValueError("No chunks generated from document")
+
+    # Step 2: Create document metadata
     metadata = create_document_metadata(
-    tenant="tenant_001",
-    domain="internship",
-    doc_id="doc_001",
-    object_key=object_key,
-    chunks=chunks
-)
-    chunk_records = attach_chunk_metadata(
-    chunks,
-    metadata
-)
+        tenant="tenant_001",
+        domain="internship",
+        doc_id="doc_001",
+        object_key=object_key,
+        chunks=chunks
+    )
 
-print("\n--- Chunk Records ---")
+    # Step 3: Attach metadata to chunks
+    chunk_records = attach_chunk_metadata(chunks, metadata)
 
-for record in chunk_records:
-    print(record)
+    print("\n--- Chunk Records ---")
+    for record in chunk_records:
+        print(record)
+
     print("\n--- Document Metadata ---")
     print(metadata)
-    print("\n--- Generated Chunks ---")
 
-    for index, chunk in enumerate(chunks, start=1):
-        print(f"\nChunk {index}:")
-        print(chunk[:200])
+    # Step 4: Generate mock embeddings
+    embedding_provider = MockEmbeddingProvider(dimension=384)
+
+    # Step 5: Build FAISS index
+    vector_store = build_vector_index(
+        chunk_records,
+        embedding_provider
+    )
+
+    # Step 6: Search document chunks
+    search_query = input("\nEnter your search query: ")
+
+    search_documents(
+        query=search_query,
+        vector_store=vector_store,
+        embedding_provider=embedding_provider,
+        top_k=min(3, len(chunk_records))
+    )
