@@ -132,7 +132,7 @@ def attach_chunk_metadata(chunks, metadata):
 
 if __name__ == "__main__":
 
-    from embeddings.mock_embeddings import MockEmbeddingProvider
+    from embeddings.sentence_transformer_embeddings import SentenceTransformerEmbeddingProvider
 
     # Step 1: Download and process document
     object_key = "tenant_001/internship/doc_001/sample.txt"
@@ -163,7 +163,7 @@ if __name__ == "__main__":
     print(metadata)
 
     # Step 4: Generate mock embeddings
-    embedding_provider = MockEmbeddingProvider(dimension=384)
+    embedding_provider = SentenceTransformerEmbeddingProvider()
 
     # Step 5: Build FAISS index
     vector_store = build_vector_index(
