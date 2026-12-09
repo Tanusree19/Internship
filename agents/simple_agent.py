@@ -3,6 +3,7 @@ from agent_framework import Agent
 from tools.calculator import calculator
 from tools.doc_search import doc_search
 from tools.doc_vector_search import create_doc_vector_search_tool
+from agents.logging_middleware import LoggingMiddleware
 
 
 def create_agent(client, vector_store, embedding_provider):
@@ -24,14 +25,14 @@ def create_agent(client, vector_store, embedding_provider):
         3. doc_vector_search: Search indexed documents using semantic similarity.
 
         Use the appropriate tool when needed.
-        For general questions, answer directly.
         Explain results clearly.
         """,
         tools=[
             calculator,
             doc_search,
             doc_vector_search
-        ]
+        ],
+        middleware=[LoggingMiddleware()]
     )
 
     return agent
