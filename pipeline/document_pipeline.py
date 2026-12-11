@@ -5,17 +5,23 @@ from storage.s3_storage import download_document
 from documents.chunking import chunk_text
 
 
-def process_document(object_key, download_path):
-    """Download a document from S3 and split it into chunks."""
+def process_document(object_key, download_path, storage_type="s3"):
+    """Read a document from local storage or download it from S3."""
 
-    # Step 1: Download document from object storage
-    download_document(object_key, download_path)
+    if storage_type == "s3":
+        download_document(object_key, download_path)
 
-    # Step 2: Read document content
+    elif storage_type == "local":
+        download_path = object_key
+
+    else:
+        raise ValueError("storage_type must be 's3' or 'local'")
+
+    # Read document content
     with open(download_path, "r", encoding="utf-8") as file:
         document_text = file.read()
 
-    # Step 3: Generate chunks
+    # Generate chunks
     chunks = chunk_text(
         document_text,
         chunk_size=800,
@@ -24,6 +30,7 @@ def process_document(object_key, download_path):
 
     print("\nDocument processing completed!")
     print("Document:", os.path.basename(download_path))
+    print("Storage type:", storage_type)
     print("Total chunks:", len(chunks))
 
     return chunks
@@ -135,10 +142,14 @@ if __name__ == "__main__":
     from embeddings.sentence_transformer_embeddings import SentenceTransformerEmbeddingProvider
 
     # Step 1: Download and process document
-    object_key = "tenant_001/internship/doc_001/sample.txt"
+    object_key = "documents/sample.txt"
     download_path = "documents/pipeline_sample.txt"
 
-    chunks = process_document(object_key, download_path)
+    chunks = process_document(
+        object_key,
+        download_path,
+        storage_type="local"
+    )
 
     if not chunks:
         raise ValueError("No chunks generated from document")
